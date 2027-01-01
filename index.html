@@ -110,6 +110,8 @@ $('music').onclick=()=>{
 const tg=window.Telegram?.WebApp;tg?.ready();tg?.expand();
 const param=tg?.initDataUnsafe?.start_param||new URLSearchParams(location.search).get('tgWebAppStartParam')||'';
 const got=param.match(/^(rose|heart|fire|tree|butterfly|crown|star|moon|ring|flower|draw)_([A-Za-z0-9_.~-]+)$/);
+const chosen=param.match(/^lang_(ru|uk|en)$/);
+if(chosen){lang=chosen[1];try{localStorage.setItem('card-lang',lang)}catch(e){}}
 pick(got?got[1]:'rose');
 const hex=v=>Math.round(Math.max(0,Math.min(1,v))*255).toString(16).padStart(2,'0');
 function showMsg(){const v=$('msgInput').value.trim();$('msg').textContent=v;$('msg').hidden=!v}
@@ -125,7 +127,7 @@ if(got){try{const raw=dec(got[2].split('.')[0]);let data={w:raw};
  $('menu').hidden=$('tools').hidden=$('sendrow').hidden=$('word').hidden=$('recipient').hidden=$('hint').hidden=true;}
 // startapp: A-Z a-z 0-9 _ - , до 512 символів
 function buildPayload(withFrom=true){
- const data={w:$('word').value.trim()},m=$('msgInput').value.trim();if(m)data.m=m;
+ const data={w:$('word').value.trim(),l:lang},m=$('msgInput').value.trim();if(m)data.m=m;
  const from=tg?.initDataUnsafe?.user?.username,to=$('recipient').value.trim().replace(/^@/,'');
  if(withFrom&&from)data.f=from;if(to)data.t=to;
  for(let max=80;;max-=4){
