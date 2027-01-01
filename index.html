@@ -43,6 +43,8 @@ button{min-width:0;background:linear-gradient(145deg,#1c0a14,#0b0509);border:1px
 <script>
 // Имя вашего бота без @
 const BOT='marlboro09bot';
+// Адрес воркера без / в конце, например https://rose-bot.ИМЯ.workers.dev
+const WORKER='';
 const $=id=>document.getElementById(id),c=$('c'),g=c.getContext('2d'),gl=$('glow'),gg=gl.getContext('2d'),ink=$('ink'),ig=ink.getContext('2d');
 const I18N={"ru": {"title": "для тебя:", "word": "для тебя", "rose": "Роза", "heart": "Сердце", "fire": "Салют", "tree": "Ёлка", "butterfly": "Бабочка", "crown": "Корона", "star": "Звезда", "moon": "Луна", "ring": "NFT-кольцо", "flower": "Цветы", "draw": "Рисовать", "drawOn": "Рисование: вкл.", "clear": "Очистить рисунок", "preview": "Предпросмотр", "fav": "В избранное", "faved": "В избранном", "musicOff": "Музыка: выкл.", "musicOn": "Музыка: вкл.", "settings": "Настройки", "addText": "Добавить текст", "msgPh": "Твоё пожелание", "color": "Основной цвет", "glow": "Свечение", "speed": "Скорость анимации", "effects": "Эффекты", "all": "Все эффекты", "spark": "Искры и частицы", "petal": "Лепестки", "stars": "Звёзды", "none": "Без эффектов", "recipient": "Получатель: @username (необязательно)", "send": "Отправить открытку", "new": "Своя открытка", "hint": "Выбери открытку, добавь текст или нарисуй свою.", "saved": "Сохранённые открытки", "empty": "Избранное пока пустое", "drawHint": "Рисуй пальцем прямо на открытке.", "drawOff": "Режим рисования выключен.", "noAudio": "Браузер не поддерживает музыку.", "pvTitle": "Предпросмотр открытки", "type": "Тип", "text": "Слово", "message": "Пожелание", "to": "Получатель", "toTg": "будет выбран в Telegram", "myCard": "Твоя открытка", "createHint": "Создай открытку пальцем и отправь.", "shareFor": "Открытка для", "shareAny": "Тебе кое-что"}, "uk": {"title": "для тебе:", "word": "для тебе", "rose": "Троянда", "heart": "Серце", "fire": "Салют", "tree": "Ялинка", "butterfly": "Метелик", "crown": "Корона", "star": "Зірка", "moon": "Місяць", "ring": "NFT-каблучка", "flower": "Квіти", "draw": "Малювати", "drawOn": "Малювання: увімк.", "clear": "Очистити малюнок", "preview": "Перегляд", "fav": "В обране", "faved": "В обраному", "musicOff": "Музика: вимк.", "musicOn": "Музика: увімк.", "settings": "Налаштування", "addText": "Додати текст", "msgPh": "Твоє побажання", "color": "Основний колір", "glow": "Світіння", "speed": "Швидкість анімації", "effects": "Ефекти", "all": "Усі ефекти", "spark": "Іскри та частинки", "petal": "Пелюстки", "stars": "Зірки", "none": "Без ефектів", "recipient": "Отримувач: @username (необов’язково)", "send": "Надіслати листівку", "new": "Своя листівка", "hint": "Обери листівку, додай текст або намалюй свою.", "saved": "Збережені листівки", "empty": "Обране поки порожнє", "drawHint": "Малюй пальцем прямо на листівці.", "drawOff": "Режим малювання вимкнено.", "noAudio": "Браузер не підтримує музику.", "pvTitle": "Перегляд листівки", "type": "Тип", "text": "Слово", "message": "Побажання", "to": "Отримувач", "toTg": "буде обраний у Telegram", "myCard": "Твоя листівка", "createHint": "Створи листівку пальцем і надішли.", "shareFor": "Листівка для", "shareAny": "Тобі дещо"}, "en": {"title": "for you:", "word": "for you", "rose": "Rose", "heart": "Heart", "fire": "Fireworks", "tree": "Tree", "butterfly": "Butterfly", "crown": "Crown", "star": "Star", "moon": "Moon", "ring": "NFT ring", "flower": "Flowers", "draw": "Draw", "drawOn": "Drawing: on", "clear": "Clear drawing", "preview": "Preview", "fav": "Add to favorites", "faved": "In favorites", "musicOff": "Music: off", "musicOn": "Music: on", "settings": "Settings", "addText": "Add text", "msgPh": "Your message", "color": "Main color", "glow": "Glow", "speed": "Animation speed", "effects": "Effects", "all": "All effects", "spark": "Sparks", "petal": "Petals", "stars": "Stars", "none": "No effects", "recipient": "Recipient: @username (optional)", "send": "Send card", "new": "Custom card", "hint": "Pick a card, add text or draw your own.", "saved": "Saved cards", "empty": "No favorites yet", "drawHint": "Draw on the card with your finger.", "drawOff": "Drawing is off.", "noAudio": "Music is not supported in this browser.", "pvTitle": "Card preview", "type": "Type", "text": "Word", "message": "Message", "to": "Recipient", "toTg": "chosen in Telegram", "myCard": "Your card", "createHint": "Draw your card and send it.", "shareFor": "A card for", "shareAny": "Something for you"}};
 let lang;try{lang=localStorage.getItem('card-lang')}catch(e){}
@@ -116,12 +118,16 @@ $('msgBtn').onclick=()=>{const a=$('msgInput');a.hidden=!a.hidden;$('msgBtn').se
 if(got){try{const raw=dec(got[2].split('.')[0]);let data={w:raw};
  if(raw.startsWith('{'))try{data=JSON.parse(raw)}catch(e){}
  $('word').value=data.w;$('msgInput').value=data.m||'';showMsg();
+ const sign=[data.f&&{ru:'От',uk:'Від',en:'From'}[lang]+': @'+data.f,data.t&&{ru:'Для',uk:'Для',en:'For'}[lang]+': @'+data.t].filter(Boolean).join('  ·  ');
+ if(sign){const e=document.createElement('div');e.textContent=sign;e.style.cssText='font:14px system-ui,sans-serif;color:#d9a8bc';$('stage').after(e)}
  strokes=(data.s||'').split('z').filter(Boolean).map(seg=>{const a=[];for(let i=0;i+3<seg.length;i+=4)a.push({x:parseInt(seg.slice(i,i+2),16)/255,y:parseInt(seg.slice(i+2,i+4),16)/255});return a});
  setText()}catch(e){}
  $('menu').hidden=$('tools').hidden=$('sendrow').hidden=$('word').hidden=$('recipient').hidden=$('hint').hidden=true;}
 // startapp: A-Z a-z 0-9 _ - , до 512 символів
-function buildPayload(){
+function buildPayload(withFrom=true){
  const data={w:$('word').value.trim()},m=$('msgInput').value.trim();if(m)data.m=m;
+ const from=tg?.initDataUnsafe?.user?.username,to=$('recipient').value.trim().replace(/^@/,'');
+ if(withFrom&&from)data.f=from;if(to)data.t=to;
  for(let max=80;;max-=4){
   if(mode==='draw'){const total=strokes.reduce((n,a)=>n+a.length,0),step=Math.max(1,Math.ceil(total/Math.max(1,max)));
    data.s=strokes.map(a=>a.filter((_,i)=>i%step===0||i===a.length-1).map(p=>hex(p.x)+hex(p.y)).join('')).join('z')}
@@ -129,14 +135,21 @@ function buildPayload(){
   if(out.length<=512||mode!=='draw'||max<=0)return out;
  }
 }
-$('send').onclick=()=>{
- const payload=buildPayload();
- if(payload.length>512){$('hint').textContent='⚠️ 512+';return}
- const recipient=$('recipient').value.trim().replace(/^@/,'');
- if(!recipient&&tg?.initData&&payload.length<=256){try{tg.switchInlineQuery(payload,['users','groups']);return}catch(e){}}
- const link='https://t.me/'+BOT+'?startapp='+payload;
- const share='https://t.me/share/url?url='+encodeURIComponent(link)+'&text='+encodeURIComponent((recipient?tr('shareFor')+' @'+recipient:tr('shareAny'))+' 💌');
- tg?.initData?tg.openTelegramLink(share):location.assign(share)};
+$('send').onclick=async()=>{
+ const say=(ru,uk,en)=>$('hint').textContent={ru,uk,en}[lang];
+ if(!tg?.initData)return say('Откройте приложение через Telegram','Відкрийте застосунок через Telegram','Open the app in Telegram');
+ let payload=buildPayload();
+ try{
+  if(WORKER&&tg.isVersionAtLeast('8.0')&&payload.length<=512){
+   const r=await fetch(WORKER+'/prepare',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({initData:tg.initData,payload})});
+   const {id}=await r.json();
+   if(id)return tg.shareMessage(id);
+  }
+  if(payload.length>256)payload=buildPayload(false);
+  if(payload.length<=256)return tg.switchInlineQuery(payload,['users','groups','channels']);
+  say('⚠️ Открытка слишком большая, сократите текст или рисунок','⚠️ Листівка завелика, скоротіть текст або малюнок','⚠️ Card is too big, shorten the text or drawing');
+ }catch(e){say('⚠️ Не удалось отправить','⚠️ Не вдалося надіслати','⚠️ Could not send')}
+};
 function applyLang(){
  document.documentElement.lang=lang;$('lang').value=lang;document.querySelector('h1').textContent=tr('title');
  const set=(id,v)=>$(id).textContent=v;
