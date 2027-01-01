@@ -4,40 +4,74 @@
 <title>Открытки из букв</title>
 <meta name="claude:search" content="Анимированная роза из букв, которая распускается и вращается. Можно вписать свои слова и коснуться цветка, чтобы повторить распускание. Розовое свечение на чёрном фоне, ASCII-арт.">
 <style>
-body{margin:0;background:#000;color:#ead9de;font-family:ui-monospace,Menlo,Consolas,monospace;display:flex;flex-direction:column;align-items:center;gap:14px;padding:24px 12px;box-sizing:border-box}
-h1{font:400 18px system-ui,sans-serif;margin:0}
+:root{color-scheme:dark;--pink:#ec1769;--hot:#ff4d9a;--deep:#8f123e;--ink:#050205;--panel:rgba(17,7,13,.88);--line:rgba(255,55,133,.42)}
+*{box-sizing:border-box}
+html{min-height:100%;background:#030103}
+body{margin:0;min-height:100vh;overflow-x:hidden;background:radial-gradient(ellipse at 50% -12%,rgba(190,25,77,.23),transparent 48%),radial-gradient(ellipse at 8% 55%,rgba(120,10,48,.12),transparent 32%),#030103;color:#f9eaf0;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;display:flex;flex-direction:column;align-items:center;padding:22px 15px 34px;gap:16px}
+body:before,body:after{content:"";position:fixed;inset:-20%;pointer-events:none;z-index:0;background-image:radial-gradient(1.5px 1.5px at 12% 18%,#ff4d9a 98%,transparent),radial-gradient(1px 1px at 77% 24%,#ff8ab8 98%,transparent),radial-gradient(1.5px 1.5px at 42% 68%,#d91660 98%,transparent),radial-gradient(1px 1px at 88% 76%,#ff4d9a 98%,transparent),radial-gradient(1px 1px at 23% 88%,#ff8ab8 98%,transparent);background-size:320px 280px;opacity:.5;animation:starDrift 34s linear infinite}
+body:after{background-position:130px 90px;opacity:.22;animation-duration:48s;animation-direction:reverse}
+@keyframes starDrift{to{transform:translate3d(35px,-45px,0)}}
+.app-shell{position:relative;z-index:1;width:min(100%,480px);display:flex;flex-direction:column;align-items:stretch;gap:17px}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:2px 2px 5px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand-mark{width:39px;height:39px;display:grid;place-items:center;border:1px solid rgba(255,77,154,.72);border-radius:13px;background:linear-gradient(145deg,rgba(236,23,105,.22),rgba(30,5,17,.9));box-shadow:0 0 17px rgba(236,23,105,.22),inset 0 0 12px rgba(255,77,154,.1);font-size:20px}
+.brand-name{font-size:14px;letter-spacing:.19em;font-weight:800;color:#fff;text-transform:uppercase}.brand-sub{font-size:10px;letter-spacing:.12em;color:#a77b8c;margin-top:3px;text-transform:uppercase}
+.live-pill{border:1px solid rgba(255,77,154,.28);border-radius:30px;padding:7px 10px;color:#e99ab7;font-size:10px;letter-spacing:.08em;background:rgba(31,8,19,.65)}
+.hero{position:relative;overflow:hidden;padding:20px 19px 17px;border:1px solid var(--line);border-radius:23px;background:linear-gradient(135deg,rgba(45,9,25,.92),rgba(10,5,9,.94) 65%);box-shadow:0 12px 38px rgba(0,0,0,.38),0 0 26px rgba(236,23,105,.12),inset 0 1px rgba(255,255,255,.04)}
+.hero:after{content:"✦";position:absolute;right:18px;top:10px;font-size:38px;color:rgba(255,77,154,.25);text-shadow:0 0 18px #ec1769;transform:rotate(12deg)}
+.eyebrow{font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:#ff6da8;font-weight:700}
+h1{font-size:clamp(23px,6vw,29px);line-height:1.13;letter-spacing:-.04em;margin:9px 0 7px;font-weight:750;color:#fff}.hero p{font-size:12px;line-height:1.55;color:#b99aa7;margin:0;max-width:300px}
+.preview-card{position:relative;padding:12px;border:1px solid rgba(255,77,154,.28);border-radius:22px;background:linear-gradient(180deg,rgba(20,8,15,.96),rgba(8,4,7,.97));box-shadow:0 12px 32px rgba(0,0,0,.35),0 0 22px rgba(236,23,105,.08)}
+.preview-label{display:flex;align-items:center;justify-content:space-between;padding:1px 4px 10px;color:#c99aaa;font-size:10px;letter-spacing:.16em;text-transform:uppercase}.preview-label b{color:#ff6da8;font-weight:700}
+#stage{position:relative;width:100%;aspect-ratio:1;cursor:pointer;overflow:hidden;border-radius:15px;background:radial-gradient(ellipse at 50% 50%,rgba(110,8,43,.17),transparent 65%),#030103;box-shadow:inset 0 0 34px rgba(236,23,105,.08),0 9px 18px rgba(0,0,0,.4)}
+canvas{position:absolute;inset:0;width:100%;height:100%}#glow{filter:blur(5px) brightness(.8);mix-blend-mode:screen}
+.field-label{display:block;margin:1px 2px 7px;color:#c99aaa;font-size:11px;letter-spacing:.08em}
+input{width:100%;background:rgba(30,9,19,.88);border:1px solid rgba(255,77,154,.35);border-radius:13px;color:#fff;font:15px system-ui,sans-serif;padding:13px 14px;text-align:center;outline:none;box-shadow:inset 0 0 13px rgba(236,23,105,.06);transition:border-color .2s,box-shadow .2s}
+input:focus{border-color:#ff4d9a;box-shadow:0 0 0 3px rgba(255,77,154,.1),0 0 17px rgba(236,23,105,.14)}
+.section-head{display:flex;align-items:end;justify-content:space-between;margin:1px 2px 0}.section-head strong{font-size:14px;color:#fff}.section-head span{font-size:10px;color:#9d7c89}
+#menu{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#menu button{position:relative;display:flex;align-items:center;gap:11px;min-height:66px;text-align:left;padding:11px 12px;background:linear-gradient(145deg,rgba(34,10,21,.96),rgba(10,5,9,.98));border:1px solid rgba(255,77,154,.24);border-radius:16px;color:#f9eaf0;font:600 13px system-ui,sans-serif;box-shadow:0 7px 16px rgba(0,0,0,.22);transition:transform .18s,border-color .18s,box-shadow .18s}
+#menu button:before{content:"";width:34px;height:34px;flex:0 0 34px;border-radius:11px;background:rgba(236,23,105,.12);box-shadow:inset 0 0 12px rgba(236,23,105,.12);border:1px solid rgba(255,77,154,.16)}
+#menu button[aria-pressed=true]{border-color:#ff4d9a;background:linear-gradient(145deg,rgba(105,13,48,.7),rgba(23,7,15,.98));box-shadow:0 0 0 1px rgba(255,77,154,.13),0 0 22px rgba(236,23,105,.19),inset 0 0 20px rgba(236,23,105,.07)}
+#menu button[aria-pressed=true]:after{content:"✓";position:absolute;right:11px;top:9px;color:#ff79ad;font-size:11px}
+#menu button:active{transform:scale(.98)}
+#send{width:100%;min-height:49px;background:linear-gradient(100deg,#a91049,#ec1769 55%,#ff4d9a);border:1px solid rgba(255,175,207,.35);border-radius:15px;color:#fff;font:700 14px system-ui,sans-serif;letter-spacing:.01em;box-shadow:0 8px 23px rgba(190,25,77,.3),inset 0 1px rgba(255,255,255,.22)}
+.footer-note{text-align:center;color:#795765;font-size:10px;letter-spacing:.08em;margin-top:-5px}
+[hidden]{display:none!important}
+@media(min-width:600px){body{padding-top:32px}.app-shell{gap:19px}.hero{padding:24px 23px}.preview-card{padding:15px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 </style></head><body>
 <h1>для тебя:</h1>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<style>
-#stage{position:relative;width:min(100%,440px);aspect-ratio:1;cursor:pointer}
-canvas{position:absolute;inset:0;width:100%;height:100%}
-#glow{filter:blur(5px) brightness(.8);mix-blend-mode:screen}
-input{width:min(100%,440px);box-sizing:border-box;background:#150b10;border:1px solid #4a1f30;border-radius:12px;color:#fff;font:16px system-ui,sans-serif;padding:12px;text-align:center}
-#menu,#send{width:min(100%,440px)}
-#menu{display:flex;gap:8px}
-button{flex:1;background:#150b10;border:1px solid #4a1f30;border-radius:12px;color:#fff;font:16px system-ui,sans-serif;padding:12px 4px}
-button[aria-pressed=true]{background:#6d1236;border-color:#ff3d7f}
-#send{flex:none;background:#e0215f;border:0}
-[hidden]{display:none!important}
-</style>
-<div id="stage" aria-label="Анимация из букв"><canvas id="c"></canvas><canvas id="glow"></canvas></div>
-<input id="word" maxlength="40" value="для тебя" aria-label="Свой текст">
-<div id="menu"><button data-m="rose">🌹 Роза</button><button data-m="heart">❤️ Сердце</button><button data-m="fire">🎆 Салют</button></div>
-<button id="send">Выбрать получателя</button>
+<main class="app-shell">
+ <header class="topbar">
+  <div class="brand"><div class="brand-mark">✦</div><div><div class="brand-name">NEON CARDS</div><div class="brand-sub">Открытки с эмоциями</div></div></div>
+  <div class="live-pill">● PINK EDITION</div>
+ </header>
+ <section class="hero"><div class="eyebrow">BLACK × NEON PINK</div><h1>Создай момент,<br>который запомнят</h1><p>Выбери анимацию, добавь свои слова и отправь особенную открытку.</p></section>
+ <section class="preview-card">
+  <div class="preview-label"><span>Предпросмотр</span><b>✦ LIVE</b></div>
+  <div id="stage" aria-label="Анимация из букв"><canvas id="c"></canvas><canvas id="glow"></canvas></div>
+ </section>
+ <section><label class="field-label" for="word">ТВОЁ ПОСЛАНИЕ</label><input id="word" maxlength="40" value="для тебя" aria-label="Свой текст"></section>
+ <div class="section-head"><strong>Выбери открытку</strong><span>4 дизайна</span></div>
+ <div id="menu"><button data-m="rose">🌹 Роза</button><button data-m="heart">❤️ Сердце</button><button data-m="fire">🎆 Салют</button><button data-m="tree">🎄 Ялинка</button></div>
+ <button id="send">Выбрать получателя&nbsp; →</button>
+ <div class="footer-note">СДЕЛАНО С ЛЮБОВЬЮ И НЕОНОМ</div>
+</main>
 <script>
 // Имя вашего бота без @
 const BOT='marlboro09bot';
 const $=id=>document.getElementById(id),c=$('c'),g=c.getContext('2d'),gl=$('glow'),gg=gl.getContext('2d');
 const T=800,R=28,PI=Math.PI,P=new Float32Array(T*R*3);
-let S,cols,rows,cw=3.9,ch=5.4,start=null,text,zb,lb;
+let S,cols,rows,cw=3.9,ch=5.4,start=null,text,zb,lb,cb;
 try{const s=localStorage.getItem('rose-word');if(s)$('word').value=s}catch(e){}
 function setText(){text=($('word').value.trim()||'для тебя').replace(/\s+/g,'*')+':'}
 $('word').oninput=()=>{setText();try{localStorage.setItem('rose-word',$('word').value)}catch(e){}};
 setText();
 function size(){S=$('stage').clientWidth;const d=Math.min(devicePixelRatio||1,2);
  for(const k of[c,gl]){k.width=k.height=S*d;k.getContext('2d').setTransform(d,0,0,d,0,0)}
- cols=Math.floor(S/cw);rows=Math.floor(S/ch);zb=new Float32Array(cols*rows);lb=new Float32Array(cols*rows)}
+ cols=Math.floor(S/cw);rows=Math.floor(S/ch);cb=new Uint8Array(cols*rows);zb=new Float32Array(cols*rows);lb=new Float32Array(cols*rows)}
 addEventListener('resize',size);size();
 $('stage').onclick=()=>start=null;
 let mode='rose';
@@ -47,7 +81,7 @@ function pick(m){mode=m;start=null;document.querySelectorAll('[data-m]').forEach
 document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>pick(b.dataset.m));
 const tg=window.Telegram?.WebApp;tg?.ready();tg?.expand();
 const param=tg?.initDataUnsafe?.start_param||new URLSearchParams(location.search).get('tgWebAppStartParam')||'';
-const got=param.match(/^(rose|heart|fire)_(.*)$/);
+const got=param.match(/^(rose|heart|fire|tree)_(.*)$/);
 pick(got?got[1]:'rose');
 if(got){try{$('word').value=dec(got[2]);setText()}catch(e){}$('menu').hidden=$('send').hidden=$('word').hidden=true}
 $('send').onclick=()=>{
@@ -86,13 +120,50 @@ function tri(a,b,c,l){
   const d=u*V[a+2]+v*V[b+2]+w*V[c+2],o=y*cols+x;
   if(d>zb[o]){zb[o]=d;lb[o]=l}}
 }
+// кольори: 0 рожевий, 1 хвоя, 2 золото, 3 червоний, 4 блакитний, 5 сніг, 6 стовбур
+const TINT=[null,[40,230,110],[255,205,60],[255,60,80],[80,190,255],[235,240,255],[170,100,55]];
+function put(x,y,d,l,c){
+ const q=Math.floor(x/cw),r=Math.floor(y/ch);
+ if(q<0||r<0||q>=cols||r>=rows)return;const o=r*cols+q;
+ if(d>zb[o]){zb[o]=d;lb[o]=l;cb[o]=c}
+}
+function tree(t){
+ const grow=still?1:Math.min(1,t/4),spin=still?0:t*.5,cx=S/2,top=S*.14,H=S*.71;
+ const rnd=i=>{const v=Math.sin(i*12.9898)*43758.5453;return v-Math.floor(v)};
+ // крона росте знизу вгору, ярусами
+ for(let i=0;i<5200;i++){
+  const u=rnd(i);if(1-u>grow)continue;
+  const tier=(u*6)%1,R=S*.36*(u*.75+.25*u*tier+.03),a=rnd(i+.5)*2*PI+spin,k=.55+.45*rnd(i+.7);
+  const z=Math.cos(a)*R*k,x=cx+Math.sin(a)*R*k,y=top+u*H+z*.18+tier*S*.012;
+  put(x,y,z,Math.min(1,.18+.5*k*(.6+.4*Math.cos(a))+.25*tier*tier),1);
+ }
+ // гірлянда спіраллю
+ for(let i=0;i<170;i++){
+  const u=.06+.92*i/170;if(1-u>grow)continue;
+  const a=u*34+spin,R=S*.36*(u*.92+.04),z=Math.cos(a)*R,on=.55+.45*Math.sin(t*4+i*1.7);
+  const x=cx+Math.sin(a)*R,y=top+u*H+z*.18,c=2+i%3;
+  put(x,y,z+4,.35+.65*on,c);if(on>.8)put(x+cw,y,z+4,.6,c);
+ }
+ for(let y=top+H;y<top+H+S*.09;y+=ch/2)for(let x=-S*.035;x<=S*.035;x+=cw/2)
+  put(cx+x,y,-S,.55,6);
+ if(grow>=1){ // зірка пульсує
+  const p=S*.085*(1+.15*Math.sin(t*5));
+  for(let y=-p;y<=p;y+=ch/3)for(let x=-p;x<=p;x+=cw/3){
+   const an=Math.atan2(x,-y),w=Math.abs(((an/(2*PI/5))%1+1)%1-.5)*2;
+   if(Math.hypot(x,y)<p*(.42+.58*w**2))put(cx+x,top+y,S,1,2)}
+ }
+ for(let i=0;i<70;i++){ // сніг
+  const x=rnd(i+9)*S+Math.sin(t+i)*6,y=(rnd(i+3)*S+t*(15+25*rnd(i)))%S;
+  put(x,y,rnd(i+1)>.5?S:-2*S,.35+.5*rnd(i+2),5);
+ }
+}
 function frame(now){
  requestAnimationFrame(frame);
  if(now-last<32)return;last=now;
  if(start===null)start=now;
  const t=(now-start)/1000,k=still?1:Math.min(t/5,1),open=.22+.78*k*k*(3-2*k),spin=still?0:now/3500;
- zb.fill(-1e9);
- if(mode==='heart')heart(t);else if(mode==='fire')fire(t);else{
+ zb.fill(-1e9);cb.fill(0);
+ if(mode==='tree')tree(t);else if(mode==='heart')heart(t);else if(mode==='fire')fire(t);else{
  for(let i=0;i<T;i++){
   const th=-2*PI+17*PI*i/(T-1),phi=PI/2*Math.exp(-th/(8*PI)/(open*open)) ,sp=Math.sin(phi),cp=Math.cos(phi);
   const m=((3.6*th)%(2*PI)+2*PI)%(2*PI),q=1.25*(1-m/PI)**2-.25,X=1-q*q/2,s=Math.sin(th+spin),co=Math.cos(th+spin);
@@ -115,7 +186,8 @@ function frame(now){
  for(let row=0;row<rows;row++)for(let col=0;col<cols;col++){
   const o=row*cols+col;if(zb[o]<-1e8||lb[o]<.13)continue;
   const l=lb[o]**1.5,w=Math.max(0,l-.7)*2.2;
-  g.fillStyle=`rgb(${20+235*Math.min(1,l*1.5)|0},${w*225|0},${10+120*l+w*120|0})`;
+  const k=TINT[cb[o]],m=.25+.75*lb[o];
+  g.fillStyle=k?`rgb(${k[0]*m|0},${k[1]*m|0},${k[2]*m|0})`:`rgb(${20+235*Math.min(1,l*1.5)|0},${w*225|0},${10+120*l+w*120|0})`;
   g.fillText(text[(col+row*3)%text.length],col*cw,row*ch);
  }
  gg.clearRect(0,0,S,S);gg.drawImage(c,0,0,S,S);
