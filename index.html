@@ -51,6 +51,7 @@ const got=param.match(/^(rose|heart|fire)_(.*)$/);
 pick(got?got[1]:'rose');
 if(got){try{$('word').value=dec(got[2]);setText()}catch(e){}$('menu').hidden=$('send').hidden=$('word').hidden=true}
 $('send').onclick=()=>{
+ if(tg?.initData){try{tg.switchInlineQuery(mode+'_'+enc($('word').value.trim()||'для тебя'),['users','groups']);return}catch(e){}}
  const link='https://t.me/'+BOT+'?startapp='+mode+'_'+enc($('word').value.trim()||'для тебя');
  const share='https://t.me/share/url?url='+encodeURIComponent(link)+'&text='+encodeURIComponent('Тебе кое-что 💌');
  tg?.initData?tg.openTelegramLink(share):location.assign(share)};
