@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Открытки из букв</title>
+<meta name="claude:search" content="Анимированная роза из букв, которая распускается и вращается. Можно вписать свои слова и коснуться цветка, чтобы повторить распускание. Розовое свечение на чёрном фоне, ASCII-арт.">
+<style>
+body{margin:0;background:#000;color:#ead9de;font-family:ui-monospace,Menlo,Consolas,monospace;display:flex;flex-direction:column;align-items:center;gap:14px;padding:24px 12px;box-sizing:border-box}
+h1{font:400 18px system-ui,sans-serif;margin:0}
+</style></head><body>
+<h1>для тебя:</h1>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+#stage{position:relative;width:min(100%,440px);aspect-ratio:1;cursor:pointer}
+canvas{position:absolute;inset:0;width:100%;height:100%}
+#glow{filter:blur(5px) brightness(.8);mix-blend-mode:screen}
+input{width:min(100%,440px);box-sizing:border-box;background:#150b10;border:1px solid #4a1f30;border-radius:12px;color:#fff;font:16px system-ui,sans-serif;padding:12px;text-align:center}
+#menu,#send{width:min(100%,440px)}
+#menu{display:flex;gap:8px}
+button{flex:1;background:#150b10;border:1px solid #4a1f30;border-radius:12px;color:#fff;font:16px system-ui,sans-serif;padding:12px 4px}
+button[aria-pressed=true]{background:#6d1236;border-color:#ff3d7f}
+#send{flex:none;background:#e0215f;border:0}
+[hidden]{display:none!important}
+</style>
+<div id="stage" aria-label="Анимация из букв"><canvas id="c"></canvas><canvas id="glow"></canvas></div>
+<input id="word" maxlength="40" value="для тебя" aria-label="Свой текст">
+<div id="menu"><button data-m="rose">🌹 Роза</button><button data-m="heart">❤️ Сердце</button><button data-m="fire">🎆 Салют</button></div>
+<button id="send">Выбрать получателя</button>
+<script>
+// Имя вашего бота без @
+const BOT='marlboro09bot';
+const $=id=>document.getElementById(id),c=$('c'),g=c.getContext('2d'),gl=$('glow'),gg=gl.getContext('2d');
+const T=800,R=28,PI=Math.PI,P=new Float32Array(T*R*3);
+let S,cols,rows,cw=3.9,ch=5.4,start=null,text,zb,lb;
+try{const s=localStorage.getItem('rose-word');if(s)$('word').value=s}catch(e){}
+function setText(){text=($('word').value.trim()||'для тебя').replace(/\s+/g,'*')+':'}
+$('word').oninput=()=>{setText();try{localStorage.setItem('rose-word',$('word').value)}catch(e){}};
+setText();
+function size(){S=$('stage').clientWidth;const d=Math.min(devicePixelRatio||1,2);
+ for(const k of[c,gl]){k.width=k.height=S*d;k.getContext('2d').setTransform(d,0,0,d,0,0)}
+ cols=Math.floor(S/cw);rows=Math.floor(S/ch);zb=new Float32Array(cols*rows);lb=new Float32Array(cols*rows)}
+addEventListener('resize',size);size();
+$('stage').onclick=()=>start=null;
+let mode='rose';
+const enc=t=>btoa(String.fromCharCode(...new TextEncoder().encode(t))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,'');
+const dec=t=>new TextDecoder().decode(Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),x=>x.charCodeAt(0)));
+function pick(m){mode=m;start=null;document.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m))}
+document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>pick(b.dataset.m));
+const tg=window.Telegram?.WebApp;tg?.ready();tg?.expand();
+const param=tg?.initDataUnsafe?.start_param||new URLSearchParams(location.search).get('tgWebAppStartParam')||'';
+const got=param.match(/^(rose|heart|fire)_(.*)$/);
+pick(got?got[1]:'rose');
+if(got){try{$('word').value=dec(got[2]);setText()}catch(e){}$('menu').hidden=$('send').hidden=$('word').hidden=true}
+$('send').onclick=()=>{
+ const link='https://t.me/'+BOT+'?startapp='+mode+'_'+enc($('word').value.trim()||'для тебя');
+ const share='https://t.me/share/url?url='+encodeURIComponent(link)+'&text='+encodeURIComponent('Тебе кое-что 💌');
+ tg?.initData?tg.openTelegramLink(share):location.assign(share)};
+function heart(t){
+ const beat=1+.06*Math.max(0,Math.sin(t*5))**3,grow=Math.min(1,.3+t/3)*beat,sc=S*.38*grow;
+ for(let r=0;r<rows;r++)for(let q=0;q<cols;q++){
+  const x=((q+.5)*cw-S/2)/sc,y=(S*.48-(r+.5)*ch)/sc,f=(x*x+y*y-1)**3-x*x*y*y*y;
+  if(f>0)continue;const o=r*cols+q;zb[o]=1;
+  lb[o]=Math.min(1,.35+.6*Math.exp(-((x+.45)**2+(y-.45)**2)*3)+(f>-.03?.4:0))}
+}
+function fire(t){
+ for(let b=0;b<4;b++){
+  const u=t+b*.55,n=Math.floor(u/2.2),a=u%2.2,rnd=i=>{const v=Math.sin(n*91.7+b*37.3+i*12.9)*43758.5;return v-Math.floor(v)};
+  const ox=S*(.22+.56*rnd(1)),oy=S*(.22+.4*rnd(2));
+  for(let i=0;i<70;i++)for(let tail=0;tail<4;tail++){
+   const e=Math.max(0,a-tail*.07),an=i*2.4,v=S*(.12+.2*rnd(i+3)),d=v*(1-Math.exp(-2.2*e));
+   const q=Math.floor((ox+Math.cos(an)*d)/cw),r=Math.floor((oy+Math.sin(an)*d+S*.04*e*e)/ch);
+   if(q<0||r<0||q>=cols||r>=rows)continue;const o=r*cols+q,l=(1-a/2.2)*(1-tail*.2)*1.2;
+   if(zb[o]<0||l>lb[o]){zb[o]=1;lb[o]=Math.min(1,l)}}}
+}
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let last=0;
+const V=new Float32Array(T*R*3);
+function tri(a,b,c,l){
+ const ax=V[a],ay=V[a+1],bx=V[b],by=V[b+1],cx=V[c],cy=V[c+1],den=(by-cy)*(ax-cx)+(cx-bx)*(ay-cy);
+ if(!den)return;
+ const x0=Math.max(0,Math.ceil(Math.min(ax,bx,cx)-.5)),x1=Math.min(cols-1,Math.floor(Math.max(ax,bx,cx)-.5)),
+  y0=Math.max(0,Math.ceil(Math.min(ay,by,cy)-.5)),y1=Math.min(rows-1,Math.floor(Math.max(ay,by,cy)-.5));
+ for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
+  const u=((by-cy)*(x+.5-cx)+(cx-bx)*(y+.5-cy))/den,v=((cy-ay)*(x+.5-cx)+(ax-cx)*(y+.5-cy))/den,w=1-u-v;
+  if(u<-.001||v<-.001||w<-.001)continue;
+  const d=u*V[a+2]+v*V[b+2]+w*V[c+2],o=y*cols+x;
+  if(d>zb[o]){zb[o]=d;lb[o]=l}}
+}
+function frame(now){
+ requestAnimationFrame(frame);
+ if(now-last<32)return;last=now;
+ if(start===null)start=now;
+ const t=(now-start)/1000,k=still?1:Math.min(t/5,1),open=.22+.78*k*k*(3-2*k),spin=still?0:now/3500;
+ zb.fill(-1e9);
+ if(mode==='heart')heart(t);else if(mode==='fire')fire(t);else{
+ for(let i=0;i<T;i++){
+  const th=-2*PI+17*PI*i/(T-1),phi=PI/2*Math.exp(-th/(8*PI)/(open*open)) ,sp=Math.sin(phi),cp=Math.cos(phi);
+  const m=((3.6*th)%(2*PI)+2*PI)%(2*PI),q=1.25*(1-m/PI)**2-.25,X=1-q*q/2,s=Math.sin(th+spin),co=Math.cos(th+spin);
+  for(let j=0;j<R;j++){
+   const x=j/(R-1),y=1.95653*x*x*(1.27689*x-1)**2*sp,r=X*(x*sp+y*cp),h=X*(x*cp-y*sp),n=(i*R+j)*3;
+   P[n]=r*s;P[n+1]=h;P[n+2]=r*co}
+ }
+ const tilt=.9,ct=Math.cos(tilt),st=Math.sin(tilt),sc=S*.47*(.8+.2*k);
+ for(let n=0;n<T*R*3;n+=3){const x=P[n],y=P[n+1],z=P[n+2],d=y*st+z*ct;
+  V[n]=(S/2+x*sc)/cw;V[n+1]=(S*.54-(y*ct-z*st)*sc)/ch;V[n+2]=d}
+ for(let i=0;i<T-1;i++)for(let j=0;j<R-1;j++){
+  const a=(i*R+j)*3,b=a+R*3,d=a+3,e=b+3;
+  const ux=P[d]-P[a],uy=P[d+1]-P[a+1],uz=P[d+2]-P[a+2],vx=P[b]-P[a],vy=P[b+1]-P[a+1],vz=P[b+2]-P[a+2];
+  const nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx,len=Math.hypot(nx,ny,nz)||1;
+  const diff=Math.abs(nx*-.4+ny*.75+nz*.53)/len,deep=Math.max(0,Math.min(1,.55+V[a+2]*.8));
+  const l=Math.min(1,(((j+1)/(R-1))**24*.8+.6*diff**3*((j+1)/(R-1))**2)*(.35+.65*deep));
+  tri(a,d,b,l);tri(d,e,b,l)}
+ }
+ g.clearRect(0,0,S,S);g.font='bold 6.4px ui-monospace,Menlo,Consolas,monospace';g.textBaseline='top';
+ for(let row=0;row<rows;row++)for(let col=0;col<cols;col++){
+  const o=row*cols+col;if(zb[o]<-1e8||lb[o]<.13)continue;
+  const l=lb[o]**1.5,w=Math.max(0,l-.7)*2.2;
+  g.fillStyle=`rgb(${20+235*Math.min(1,l*1.5)|0},${w*225|0},${10+120*l+w*120|0})`;
+  g.fillText(text[(col+row*3)%text.length],col*cw,row*ch);
+ }
+ gg.clearRect(0,0,S,S);gg.drawImage(c,0,0,S,S);
+}
+requestAnimationFrame(frame);
+</script></body></html>
