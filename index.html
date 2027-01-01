@@ -33,7 +33,9 @@ button{min-width:0;background:linear-gradient(145deg,#1c0a14,#0b0509);border:1px
 <button data-m="rose">🌹 Роза</button><button data-m="heart">💝 Сердце</button><button data-m="fire">🎆 Салют</button><button data-m="tree">🎄 Ёлка</button>
 <button data-m="butterfly">🦋 Бабочка</button><button data-m="crown">👑 Корона</button><button data-m="star">⭐ Звезда</button><button data-m="moon">🌙 Луна</button><button data-m="ring">💍 NFT-кольцо</button><button data-m="flower">🌸 Цветы</button>
 </div>
-<div id="tools"><button id="drawMode">🖌️ Рисовать</button><button id="previewBtn">👀 Предпросмотр</button><button id="favorite">☆ В избранное</button><button id="music">🎵 Музыка: выкл.</button><button id="settingsBtn">⚙️ Настройки</button><button id="msgBtn" aria-pressed="false"></button><button id="clearDraw">Очистить рисунок</button></div>
+<div id="tools"><button id="drawMode">🖌️ Рисовать</button><button id="previewBtn">👀 Предпросмотр</button><button id="favorite">☆ В избранное</button><button id="music">🎵 Музыка: выкл.</button><button id="settingsBtn">⚙️ Настройки</button><button id="msgBtn" aria-pressed="false"></button><button id="clearDraw">Очистить рисунок</button><button id="photoBtn"></button></div>
+<input id="photoInput" type="file" accept="image/*" hidden>
+<img id="photo" alt="" hidden style="width:min(100%,460px);border-radius:15px;border:1px solid var(--line)">
 <div id="settings" hidden><label>Основной цвет<input id="mainColor" type="color" value="#ec1769"></label><label>Свечение<input id="glowColor" type="color" value="#ff4d9a"></label><label>Скорость анимации<input id="speed" type="range" min="0.4" max="2" step="0.1" value="1"></label><label>Эффекты<select id="effect"><option value="all">Все эффекты</option><option value="spark">Искры и частицы</option><option value="petal">Лепестки</option><option value="stars">Звёзды</option><option value="none">Без дополнительных эффектов</option></select></label></div>
 <textarea id="msgInput" maxlength="100" rows="3" hidden></textarea>
 <div id="preview" hidden></div><div id="favList" hidden></div>
@@ -120,6 +122,7 @@ $('msgBtn').onclick=()=>{const a=$('msgInput');a.hidden=!a.hidden;$('msgBtn').se
 if(got){try{const raw=dec(got[2].split('.')[0]);let data={w:raw};
  if(raw.startsWith('{'))try{data=JSON.parse(raw)}catch(e){}
  $('word').value=data.w;$('msgInput').value=data.m||'';showMsg();
+ if(/^[a-f0-9]{16}$/.test(data.p||'')){$('photo').src=WORKER+'/photo?id='+data.p;$('photo').hidden=false}
  const sign=[data.f&&{ru:'От',uk:'Від',en:'From'}[lang]+': @'+data.f,data.t&&{ru:'Для',uk:'Для',en:'For'}[lang]+': @'+data.t].filter(Boolean).join('  ·  ');
  if(sign){const e=document.createElement('div');e.textContent=sign;e.style.cssText='font:14px system-ui,sans-serif;color:#d9a8bc';$('stage').after(e)}
  strokes=(data.s||'').split('z').filter(Boolean).map(seg=>{const a=[];for(let i=0;i+3<seg.length;i+=4)a.push({x:parseInt(seg.slice(i,i+2),16)/255,y:parseInt(seg.slice(i+2,i+4),16)/255});return a});
@@ -129,7 +132,7 @@ if(got){try{const raw=dec(got[2].split('.')[0]);let data={w:raw};
 function buildPayload(withFrom=true){
  const data={w:$('word').value.trim(),l:lang},m=$('msgInput').value.trim();if(m)data.m=m;
  const from=tg?.initDataUnsafe?.user?.username,to=$('recipient').value.trim().replace(/^@/,'');
- if(withFrom&&from)data.f=from;if(to)data.t=to;
+ if(photoId)data.p=photoId;if(withFrom&&from)data.f=from;if(to)data.t=to;
  for(let max=80;;max-=4){
   if(mode==='draw'){const total=strokes.reduce((n,a)=>n+a.length,0),step=Math.max(1,Math.ceil(total/Math.max(1,max)));
    data.s=strokes.map(a=>a.filter((_,i)=>i%step===0||i===a.length-1).map(p=>hex(p.x)+hex(p.y)).join('')).join('z')}
@@ -140,8 +143,16 @@ function buildPayload(withFrom=true){
 $('send').onclick=async()=>{
  const say=(ru,uk,en)=>$('hint').textContent={ru,uk,en}[lang];
  if(!tg?.initData)return say('Откройте приложение через Telegram','Відкрийте застосунок через Telegram','Open the app in Telegram');
- let payload=buildPayload(),why='';
+ let why='';
  try{
+  if(photoBlob&&!photoId){
+   say('⏳ Загружаю фото…','⏳ Завантажую фото…','⏳ Uploading photo…');
+   const r=await fetch(WORKER+'/photo',{method:'POST',headers:{'content-type':'image/jpeg','x-init-data':tg.initData},body:photoBlob});
+   const res=await r.json();
+   if(!res.id)return say('⚠️ Фото не загрузилось','⚠️ Фото не завантажилося','⚠️ Photo upload failed');
+   photoId=res.id;
+  }
+  let payload=buildPayload();
   if(WORKER&&tg.isVersionAtLeast('8.0')&&payload.length<=512){
    try{
     const r=await fetch(WORKER.replace(/\/+$/,'')+'/prepare',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({initData:tg.initData,payload})});
@@ -156,7 +167,21 @@ $('send').onclick=async()=>{
  }catch(e){why+=' | '+e.message}
  if(why)$('hint').textContent='⚠️ '+why;
 };
+let photoBlob=null,photoId='';
+const photoLabel=()=>$('photoBtn').textContent=(photoBlob?{ru:'❌ Убрать фото',uk:'❌ Прибрати фото',en:'❌ Remove photo'}:{ru:'📷 Добавить фото',uk:'📷 Додати фото',en:'📷 Add photo'})[lang];
+function clearPhoto(){photoBlob=null;photoId='';$('photo').hidden=true;$('photo').removeAttribute('src');$('photoInput').value='';photoLabel()}
+$('photoBtn').onclick=()=>photoBlob?clearPhoto():$('photoInput').click();
+$('photoInput').onchange=()=>{
+ const file=$('photoInput').files[0];if(!file)return;
+ const img=new Image(),src=URL.createObjectURL(file);
+ img.onload=()=>{const k=Math.min(1,900/Math.max(img.width,img.height)),cv=document.createElement('canvas');
+  cv.width=Math.round(img.width*k);cv.height=Math.round(img.height*k);cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+  URL.revokeObjectURL(src);
+  cv.toBlob(b=>{photoBlob=b;photoId='';$('photo').src=cv.toDataURL('image/jpeg',.8);$('photo').hidden=false;photoLabel()},'image/jpeg',.8)};
+ img.src=src};
+$('newCard').addEventListener('click',clearPhoto);
 function applyLang(){
+ photoLabel();
  document.documentElement.lang=lang;$('lang').value=lang;document.querySelector('h1').textContent=tr('title');
  const set=(id,v)=>$(id).textContent=v;
  document.querySelectorAll('[data-m]').forEach(b=>b.textContent=b.textContent.split(' ')[0]+' '+tr(b.dataset.m));
