@@ -1872,4 +1872,10 @@ const q=g.createRadialGradient(S/2,S*.45,0,S/2,S*.45,S*.48);q.addColorStop(0,'rg
 g.save();g.globalAlpha=.16;g.translate(0,2*(y+h));g.scale(1,-1);g.drawImage(im,x,y,w,h);g.restore();
 g.shadowColor='rgba(255,215,150,.55)';g.shadowBlur=S*.03;g.drawImage(im,x,y,w,h);g.restore()}}
 </script>
+<script>
+// «Связаться»: в чате уже набран текст на языке сайта
+document.querySelectorAll('a[href^="https://t.me/marlboro_09OFFICIAL"]').forEach(a=>a.addEventListener('click',()=>{
+ const t={ru:'Здравствуйте! Пишу по поводу открыток. Мой вопрос: ',uk:'Вітаю! Пишу щодо листівок. Моє питання: ',en:'Hello! I’m writing about the greeting cards. My question: '};
+ a.href='https://t.me/marlboro_09OFFICIAL?text='+encodeURIComponent(t[document.getElementById('lang').value]||t.ru)}));
+</script>
 </body></html>
